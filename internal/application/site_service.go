@@ -89,7 +89,21 @@ func (s *SiteService) TransferOwnership(ctx context.Context, actorID, siteID, ta
 	if err := domain.ValidateTransfer(owner, target); err != nil {
 		return err
 	}
-	if err := s.repo.TransferOwnership(ctx, siteID, actorID, targetID); err != nil {
+	site, err := s.repo.SiteByID(ctx, siteID)
+	if err != nil {
+		return err
+	}
+	site.OwnerID = targetID
+	site.UpdatedAt = s.clock.Now()
+	if err := s.repo.UpdateSite(ctx, site); err != nil {
+		return err
+	}
+	owner.Role = domain.RoleAdmin
+	if err := s.repo.UpsertMembership(ctx, owner); err != nil {
+		return err
+	}
+	target.Role = domain.RoleOwner
+	if err := s.repo.UpsertMembership(ctx, target); err != nil {
 		return err
 	}
 	now := s.clock.Now()
