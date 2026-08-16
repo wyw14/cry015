@@ -81,7 +81,7 @@ func CanViewParcel(actor User, parcel Parcel, member *Membership) bool {
 	case VisibilitySite:
 		return member != nil && member.Status == MembershipActive
 	case VisibilityPrivate:
-		return false
+		return member != nil && member.Status == MembershipActive
 	default:
 		return false
 	}
