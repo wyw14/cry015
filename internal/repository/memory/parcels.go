@@ -54,7 +54,7 @@ func (s *Store) ListParcels(ctx context.Context, siteID string) ([]domain.Parcel
 	defer s.mu.RUnlock()
 	items := make([]domain.Parcel, 0, len(s.parcels))
 	for _, parcel := range s.parcels {
-		if parcel.SiteID == siteID {
+		if parcel.SiteID == siteID && parcel.DeletedAt == nil {
 			items = append(items, cloneParcel(parcel))
 		}
 	}
